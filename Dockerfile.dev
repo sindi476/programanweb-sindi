@@ -1,0 +1,20 @@
+FROM node:18-alpine
+
+# Mengatur direktori kerja di dalam container Node
+WORKDIR /app
+
+# Menyalin file konfigurasi dependencies terlebih dahulu untuk caching
+COPY package*.json ./
+
+# Menginstall depedency package (termasuk Vite)
+RUN npm install
+
+# Menyalin seluruh baris kode ke dalam container
+# (Catatan: Saat live-coding, file ini akan ter-override oleh Docker Volumes)
+COPY . .
+
+# Ekspos port default Vite Development
+EXPOSE 5173
+
+# Perintah default memulai server react (hot module replacement)
+CMD ["npm", "run", "dev"]

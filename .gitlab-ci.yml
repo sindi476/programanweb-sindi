@@ -1,0 +1,61 @@
+stages:
+  - build
+  - test
+  - deploy
+
+build_frontend:
+  stage: build
+  image: node:18-alpine
+  script:
+    - cd frontend
+    - npm install
+    - npm run build
+  artifacts:
+    paths:
+      - frontend/dist/
+  only:
+    - main
+    - develop
+
+build_backend:
+  stage: build
+  image: golang:1.21-alpine
+  script:
+    - cd backend
+    - go mod tidy
+    - go build -o main .
+  artifacts:
+    paths:
+      - backend/main
+  only:
+    - main
+    - develop
+
+test_backend:
+  stage: test
+  image: golang:1.21-alpine
+  script:
+    - cd backend
+    - go test -v ./...
+  only:
+    - merge_requests
+    - main
+
+deploy_staging:
+  stage: deploy
+  script:
+    - echo "Deploying to Staging..."
+    - docker-compose -f docker-compose.staging.yml up -d --build
+  only:
+    - develop
+
+deploy_production:
+  stage: deploy
+  script:
+    - echo "Deploying to Production Server..."
+    - docker-compose -f docker-compose.prod.yml up -d --build
+  environment:
+    name: production
+  when: manual
+  only:
+    - main
